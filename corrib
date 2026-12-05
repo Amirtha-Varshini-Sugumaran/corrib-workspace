@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Corrib workspace helper.
+#   ./corrib verify <TICKET>   run the ticket's acceptance tests; prints a code for the Corrib app
+#   ./corrib live LL-70        run the S3 export for real against LocalStack
+#   ./corrib up                start Postgres and LocalStack (docker compose)
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cmd="${1:-help}"; ticket="${2:-}"
+
+code_for() { python3 -c "import hashlib,sys;print('CORRIB-'+sys.argv[1]+'-'+hashlib.sha256(('corrib:'+sys.argv[1]).encode()).hexdigest()[:8].upper())" "$1"; }
+
+service_dir() {
+  case "$1" in
+    LL-*) echo "$ROOT/liffey-labs/reminders-api" ;;
+    *) echo "Unknown ticket prefix: $1" >&2; exit 2 ;;
+  esac
+}
+
+case "$cmd" in
+  verify)
+    [ -z "$ticket" ] && { echo "Usage: ./corrib verify LL-41"; exit 2; }
+    dir="$(service_dir "$ticket")"; cd "$dir"
+    test_file="tests/acceptance/test_${ticket//-/_}.py"
+    [ -f "$test_file" ] || { echo "No acceptance tests for $ticket"; exit 2; }
+    echo "▶ Acceptance tests for $ticket"
+    python3 -m pytest -q "$test_file"
+    if [ "$ticket" = "LL-61" ]; then
+      echo "▶ Building and running the image"
+      docker build -q -t liffey-reminders:verify . >/dev/null
+      cid=$(docker run -d -p 8099:8000 liffey-reminders:verify)
+      trap 'docker rm -f "$cid" >/dev/null' EXIT
+      for i in $(seq 1 20); do curl -fs localhost:8099/health >/dev/null && break; sleep 1; done
+      curl -fs localhost:8099/health | grep -q UP || { echo "Container did not become healthy"; exit 1; }
+      [ "$(docker exec "$cid" id -u)" != "0" ] || { echo "Container runs as root"; exit 1; }
+    fi
+    echo; echo "✅ $ticket accepted. Paste this code into Corrib: $(code_for "$ticket")"
+    ;;
+  live)
+    [ "$ticket" = "LL-70" ] || { echo "Usage: ./corrib live LL-70"; exit 2; }
+    cd "$ROOT/liffey-labs/reminders-api" && python3 scripts/export_live.py
+    ;;
+  up)
+    cd "$ROOT" && docker compose up -d && docker compose ps
+    ;;
+  *)
+    sed -n '2,6p' "$0"
+    ;;
+esac
