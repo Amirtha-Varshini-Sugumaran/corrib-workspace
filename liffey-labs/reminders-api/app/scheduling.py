@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta  # noqa: F401  (timedelta: LL-41)
 
 
 def send_time(appt_at: datetime, now: datetime, lead_hours: int = 24) -> datetime:

@@ -1,6 +1,6 @@
 from fastapi import Depends, FastAPI, Header, HTTPException
 
-from . import access, store, tokens, webhooks
+from . import access, store, tokens, webhooks  # noqa: F401  (access: LL-53)
 from .config import SECRET
 
 app = FastAPI(title="Liffey Labs Reminders API", version="1.4.0")

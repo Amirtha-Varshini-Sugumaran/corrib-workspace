@@ -1,5 +1,5 @@
-import csv
-import io
+import csv  # noqa: F401  (you will need this for LL-70)
+import io  # noqa: F401
 
 
 def export_appointments(s3, bucket: str, clinic_id: int, appointments: list, today: str) -> str:
