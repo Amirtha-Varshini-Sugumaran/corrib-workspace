@@ -1,0 +1,8 @@
+# Lint rules for the reminders API (CI runs: ruff check app)
+[lint]
+select = ["E", "F", "B"]
+# FastAPI's Depends(...) in default arguments is the framework's documented pattern.
+ignore = ["B008", "E501"]  # long lines: left to the formatter
+
+[lint.per-file-ignores]
+"tests/**" = ["E731"]
