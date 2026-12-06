@@ -1,8 +1,6 @@
 name: CI
 on:
   push:
-    branches: [main]
-  pull_request:
 
 jobs:
   liffey-reminders:
@@ -18,4 +16,7 @@ jobs:
           java-version: "21"
           cache: maven
       - run: mvn -B -q verify
-      # LL-62: acceptance tests for finished tickets and a Docker build are missing.
+      - name: Acceptance tests of finished tickets
+        run: mvn -B -q test -Dtest='LL41AcceptanceTest,LL52AcceptanceTest,LL53AcceptanceTest,LL60AcceptanceTest,LL61AcceptanceTest,LL62AcceptanceTest,LL70AcceptanceTest'
+      - name: Build the image, tagged with the commit
+        run: docker build -t liffey-reminders:${{ github.sha }} .
