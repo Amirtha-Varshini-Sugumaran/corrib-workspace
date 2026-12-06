@@ -13,6 +13,15 @@ public class AccessPolicy {
      * support -> clinics listed in user.granted()
      */
     public boolean canView(ClinicUser user, Appointment appt) {
-        return false;
+        if (user == null || user.role() == null) {
+            return false;
+        }
+        return switch (user.role()) {
+            case "receptionist", "clinic_admin" ->
+                    user.clinicId() != null && user.clinicId().equals(appt.getClinicId());
+            case "patient" -> user.patientId() != null && user.patientId().equals(appt.getPatientId());
+            case "support" -> user.granted().contains(appt.getClinicId());
+            default -> false;
+        };
     }
 }

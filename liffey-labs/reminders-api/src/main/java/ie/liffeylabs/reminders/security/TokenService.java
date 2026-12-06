@@ -3,7 +3,10 @@ package ie.liffeylabs.reminders.security;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.core.type.TypeReference;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Base64;
 import java.util.Map;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -34,7 +37,13 @@ public class TokenService {
 
     /** LL-52: base64url (no padding) of JSON.writeValueAsString(payload), then "." and hmacHex of that part. */
     public String sign(Map<String, Object> payload, String secret) {
-        throw new UnsupportedOperationException("LL-52");
+        try {
+            String body = Base64.getUrlEncoder().withoutPadding()
+                    .encodeToString(JSON.writeValueAsBytes(payload));
+            return body + "." + hmacHex(body, secret);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Payload is not JSON-serialisable", e);
+        }
     }
 
     /**
@@ -42,6 +51,21 @@ public class TokenService {
      * (also null for a malformed token). Compare signatures with MessageDigest.isEqual.
      */
     public Map<String, Object> verify(String token, String secret) {
-        throw new UnsupportedOperationException("LL-52");
+        if (token == null) {
+            return null;
+        }
+        String[] parts = token.split("\.", -1);
+        if (parts.length != 2) {
+            return null;
+        }
+        byte[] expected = hmacHex(parts[0], secret).getBytes(StandardCharsets.UTF_8);
+        if (!MessageDigest.isEqual(expected, parts[1].getBytes(StandardCharsets.UTF_8))) {
+            return null;
+        }
+        try {
+            return JSON.readValue(Base64.getUrlDecoder().decode(parts[0]), new TypeReference<Map<String, Object>>() {});
+        } catch (Exception e) {
+            return null;
+        }
     }
 }
