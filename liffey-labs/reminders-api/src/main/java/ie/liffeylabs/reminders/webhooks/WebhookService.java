@@ -23,7 +23,15 @@ public class WebhookService {
      * Return how many events were applied (not counting duplicates).
      */
     public synchronized int applyEvents(List<SmsEvent> events) {
-        throw new UnsupportedOperationException("LL-60");
+        int applied = 0;
+        for (SmsEvent e : events) {
+            if (!seen.add(e.eventId())) {
+                continue;
+            }
+            applied++;
+            latest.merge(e.msgId(), e, (old, neu) -> neu.ts() > old.ts() ? neu : old);
+        }
+        return applied;
     }
 
     public Optional<String> statusOf(String msgId) {
