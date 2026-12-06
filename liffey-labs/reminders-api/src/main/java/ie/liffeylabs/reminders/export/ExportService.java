@@ -24,16 +24,14 @@ public class ExportService {
      */
     public String exportAppointments(S3Client s3, String bucket, long clinicId,
                                      List<Appointment> appointments, LocalDate today) {
-        StringBuilder csv = new StringBuilder("appointment_id,patient_id,appt_at,status
-");
+        StringBuilder csv = new StringBuilder("appointment_id,patient_id,appt_at,status\n");
         appointments.stream()
                 .filter(a -> a.getClinicId() == clinicId)
                 .sorted(Comparator.comparing(Appointment::getApptAt))
                 .forEach(a -> csv.append(a.getId()).append(',')
                         .append(a.getPatientId() == null ? "" : a.getPatientId()).append(',')
                         .append(a.getApptAt()).append(',')
-                        .append(a.getStatus()).append('
-'));
+                        .append(a.getStatus()).append('\n'));
         String key = "exports/clinic-" + clinicId + "/" + today + ".csv";
         s3.putObject(PutObjectRequest.builder()
                         .bucket(bucket)
