@@ -54,7 +54,7 @@ public class TokenService {
         if (token == null) {
             return null;
         }
-        String[] parts = token.split("\.", -1);
+        String[] parts = token.split("\\.", -1);
         if (parts.length != 2) {
             return null;
         }
