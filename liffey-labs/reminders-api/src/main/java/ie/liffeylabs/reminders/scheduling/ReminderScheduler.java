@@ -14,6 +14,12 @@ public class ReminderScheduler {
      * - result already before now -> now
      */
     public LocalDateTime sendTime(LocalDateTime apptAt, LocalDateTime now, int leadHours) {
-        throw new UnsupportedOperationException("LL-41");
+        LocalDateTime t = apptAt.minusHours(leadHours);
+        if (t.getHour() >= 21) {
+            t = t.toLocalDate().atTime(20, 0);
+        } else if (t.getHour() < 8) {
+            t = t.toLocalDate().minusDays(1).atTime(20, 0);
+        }
+        return t.isBefore(now) ? now : t;
     }
 }
