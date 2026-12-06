@@ -61,8 +61,8 @@ public class ApiController {
                                          @RequestHeader(value = "Authorization", required = false) String auth) {
         ClinicUser user = currentUser(auth);
         Appointment appt = repo.findById(id)
+                .filter(a -> access.canView(user, a))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found"));
-        // TODO LL-53: any logged-in user can read any clinic's appointment.
         return AppointmentOut.from(appt);
     }
 
