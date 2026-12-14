@@ -33,13 +33,16 @@ Codespaces is free for 60 hours a month on a personal account. Stop the codespac
 | Containers | **Docker** | `docker build`, `docker run`, `docker compose` |
 | Cloud | **AWS CLI** + LocalStack | `aws --endpoint-url http://localhost:4566 s3 ls` |
 | Code review and CI | **GitHub** pull requests + **GitHub Actions** | every ticket ends with a PR and a green check |
+| AI coding assistants | **GitHub Copilot Free**, **Claude**, **Codex** (own laptop only) | read `docs/ai-assisted-development.md`; LL-80 is a review of AI-written code |
+| Diagrams | **Lucidchart** (free plan) or **diagrams.net** (free, no login) | architecture and sequence diagrams in PRs |
 | Tickets | `tickets/` (written like **Jira** stories) | branch name and commit messages start with the ticket key |
 
 ## Services
 
 | Company | Service | Stack | Tickets |
 |---|---|---|---|
-| Liffey Labs (startup) | `liffey-labs/reminders-api` | Java 21, Spring Boot, Spring Data JPA/Hibernate, H2/PostgreSQL, Maven, JUnit 5, Mockito, Docker, AWS SDK v2 S3 (LocalStack) | LL-41, LL-52, LL-53, LL-60, LL-61, LL-62, LL-70 |
+| Liffey Labs (startup) | `liffey-labs/reminders-api` | Java 21, Spring Boot, Spring Data JPA/Hibernate, H2/PostgreSQL, Maven, JUnit 5, Mockito, Docker, AWS SDK v2 S3 (LocalStack) | LL-41, LL-52, LL-53, LL-60, LL-61, LL-62, LL-70, LL-80 |
+| Computer science foundations | `cs-foundations` | Plain Java 21, JUnit 5 (complexity, data structures, concurrency, OS, databases, distributed systems) | CS-1 to CS-6 |
 
 ## Commands
 

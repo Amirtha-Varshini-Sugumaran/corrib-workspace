@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Corrib workspace helper.
-#   ./corrib verify <TICKET>   run the ticket's acceptance tests; prints a code for the Corrib app
+#   ./corrib verify <TICKET>   run the ticket's acceptance tests (LL-41, CS-1, ...); prints a code for Seravyn
 #   ./corrib live LL-70        run the S3 export for real against LocalStack
 #   ./corrib up                start Postgres and LocalStack (docker compose)
 set -euo pipefail
@@ -12,6 +12,7 @@ code_for() { printf 'CORRIB-%s-%s\n' "$1" "$(printf 'corrib:%s' "$1" | sha256sum
 service_dir() {
   case "$1" in
     LL-*) echo "$ROOT/liffey-labs/reminders-api" ;;
+    CS-*) echo "$ROOT/cs-foundations" ;;
     *) echo "Unknown ticket prefix: $1" >&2; exit 2 ;;
   esac
 }
@@ -21,7 +22,7 @@ case "$cmd" in
     [ -z "$ticket" ] && { echo "Usage: ./corrib verify LL-41"; exit 2; }
     dir="$(service_dir "$ticket")"; cd "$dir"
     test_class="${ticket//-/}AcceptanceTest"
-    [ -f "src/test/java/ie/liffeylabs/reminders/acceptance/$test_class.java" ] || { echo "No acceptance tests for $ticket"; exit 2; }
+    [ -n "$(find src/test -name "$test_class.java")" ] || { echo "No acceptance tests for $ticket"; exit 2; }
     echo "▶ Acceptance tests for $ticket"
     mvn -q -B test -Dtest="$test_class" -Dacceptance.exclude=none
     if [ "$ticket" = "LL-61" ]; then
@@ -33,7 +34,7 @@ case "$cmd" in
       curl -fs localhost:8099/health | grep -q UP || { echo "Container did not become healthy"; exit 1; }
       [ "$(docker exec "$cid" id -u)" != "0" ] || { echo "Container runs as root"; exit 1; }
     fi
-    echo; echo "✅ $ticket accepted. Paste this code into Corrib: $(code_for "$ticket")"
+    echo; echo "✅ $ticket accepted. Paste this code into Seravyn: $(code_for "$ticket")"
     ;;
   live)
     [ "$ticket" = "LL-70" ] || { echo "Usage: ./corrib live LL-70"; exit 2; }
