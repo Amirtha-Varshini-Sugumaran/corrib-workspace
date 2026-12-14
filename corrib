@@ -23,7 +23,7 @@ case "$cmd" in
     test_class="${ticket//-/}AcceptanceTest"
     [ -f "src/test/java/ie/liffeylabs/reminders/acceptance/$test_class.java" ] || { echo "No acceptance tests for $ticket"; exit 2; }
     echo "▶ Acceptance tests for $ticket"
-    mvn -q -B test -Dtest="$test_class" -Dsurefire.failIfNoSpecifiedTests=false
+    mvn -q -B test -Dtest="$test_class" -Dacceptance.exclude=none
     if [ "$ticket" = "LL-61" ]; then
       echo "▶ Building and running the image"
       docker build -q -t liffey-reminders:verify . >/dev/null
